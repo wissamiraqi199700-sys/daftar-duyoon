@@ -739,13 +739,13 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   }
 
   Widget _buildHistoryScreen() {
-    List> allTx = [];
+    final List> allTransactions = [];
     for (var c in _customers) {
       for (var t in c.transactions) {
-        allTx.add({'customer': c.name, 'tx': t});
+        allTransactions.add({'customer': c.name, 'tx': t});
       }
     }
-    allTx.sort((a, b) => (b['tx'] as TransactionItem)
+    allTransactions.sort((a, b) => (b['tx'] as TransactionItem)
         .date
         .compareTo((a['tx'] as TransactionItem).date));
 
@@ -762,15 +762,17 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                     color: AppColors.darkBlue)),
             const SizedBox(height: 16),
             Expanded(
-              child: allTx.isEmpty
+              child: allTransactions.isEmpty
                   ? const Center(
                       child: Text('لا توجد حركات مالية مسجلة بعد',
                           style: TextStyle(color: AppColors.textMuted)))
                   : ListView.builder(
-                      itemCount: allTx.length,
+                      itemCount: allTransactions.length,
                       itemBuilder: (context, idx) {
-                        final String cName = allTx[idx]['customer'];
-                        final TransactionItem tx = allTx[idx]['tx'];
+                        final String cName =
+                            allTransactions[idx]['customer'] as String;
+                        final TransactionItem tx =
+                            allTransactions[idx]['tx'] as TransactionItem;
                         bool isDebt = tx.type == 'debt';
                         return Container(
                           margin: const EdgeInsets.only(bottom: 10),
@@ -808,7 +810,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                                             fontWeight: FontWeight.bold,
                                             color: AppColors.darkBlue)),
                                     Text(
-                                      '${tx.note} • ${intl.DateFormat('yyyy/MM/dd').format(tx.date)}',
+                                      '${tx.note} •${intl.DateFormat('yyyy/MM/dd').format(tx.date)}',
                                       style: const TextStyle(
                                           fontSize: 12,
                                           color: AppColors.textMuted),
@@ -1203,203 +1205,4 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
                         strokeWidth: 10,
                         backgroundColor: const Color(0x26FFFFFF),
                         valueColor: const AlwaysStoppedAnimation<Color>(
-                            AppColors.limeGreen),
-                      ),
-                    ),
-                    Column(
-                      children: [
-                        Text(
-                          '${(widget.customer.paymentRatio * 100).toInt()}%',
-                          style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 24,
-                              fontWeight: FontWeight.bold),
-                        ),
-                        const Text('نسبة التسديد',
-                            style:
-                                TextStyle(color: Colors.white70, fontSize: 12)),
-                      ],
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 20),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Container(
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          color: const Color(0x1FFFFFFF),
-                          borderRadius: BorderRadius.circular(18),
-                        ),
-                        child: Column(
-                          children: [
-                            const Text('المتبقي بالدينار',
-                                style: TextStyle(
-                                    color: Colors.white70, fontSize: 12)),
-                            const SizedBox(height: 4),
-                            Text(
-                              formatMoney(widget.customer.netIqd, 'IQD'),
-                              style: const TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 16),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Container(
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          color: const Color(0x1FFFFFFF),
-                          borderRadius: BorderRadius.circular(18),
-                        ),
-                        child: Column(
-                          children: [
-                            const Text('المتبقي بالدولار',
-                                style: TextStyle(
-                                    color: Colors.white70, fontSize: 12)),
-                            const SizedBox(height: 4),
-                            Text(
-                              formatMoney(widget.customer.netUsd, 'USD'),
-                              style: const TextStyle(
-                                  color: AppColors.limeGreen,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 16),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
-            child: Row(
-              children: [
-                Expanded(
-                  child: ElevatedButton.icon(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.debtRed,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16)),
-                    ),
-                    onPressed: () => _addTransactionModal('debt'),
-                    icon: const Icon(Icons.add_circle_outline_rounded),
-                    label: const Text('إضافة دين',
-                        style: TextStyle(fontWeight: FontWeight.bold)),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: ElevatedButton.icon(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.limeGreen,
-                      foregroundColor: AppColors.darkBlue,
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16)),
-                    ),
-                    onPressed: () => _addTransactionModal('payment'),
-                    icon: const Icon(Icons.check_circle_outline_rounded),
-                    label: const Text('تسجيل تسديد',
-                        style: TextStyle(fontWeight: FontWeight.bold)),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Expanded(
-            child: widget.customer.transactions.isEmpty
-                ? const Center(
-                    child: Text('لا توجد حركات مسجلة لهذا العميل',
-                        style: TextStyle(color: AppColors.textMuted)))
-                : ListView.builder(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    itemCount: widget.customer.transactions.length,
-                    itemBuilder: (context, idx) {
-                      final tx = widget.customer.transactions[idx];
-                      bool isDebt = tx.type == 'debt';
-                      return Container(
-                        margin: const EdgeInsets.only(bottom: 10),
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          color: AppColors.white,
-                          borderRadius: BorderRadius.circular(18),
-                        ),
-                        child: Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(10),
-                              decoration: BoxDecoration(
-                                color: isDebt
-                                    ? const Color(0x1AEF4444)
-                                    : const Color(0x80C3F84A),
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Icon(
-                                isDebt
-                                    ? Icons.arrow_upward_rounded
-                                    : Icons.arrow_downward_rounded,
-                                color: isDebt
-                                    ? AppColors.debtRed
-                                    : AppColors.darkBlue,
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(tx.note,
-                                      style: const TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                          color: AppColors.darkBlue)),
-                                  Text(
-                                    intl.DateFormat('yyyy/MM/dd').format(tx.date),
-                                    style: const TextStyle(
-                                        fontSize: 12,
-                                        color: AppColors.textMuted),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Text(
-                              formatMoney(tx.amount, tx.currency),
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 15,
-                                color: isDebt
-                                    ? AppColors.debtRed
-                                    : Colors.green[700],
-                              ),
-                            ),
-                            IconButton(
-                              icon: const Icon(Icons.delete_outline_rounded,
-                                  size: 20, color: AppColors.textMuted),
-                              onPressed: () {
-                                setState(() {
-                                  widget.customer.transactions.removeAt(idx);
-                                });
-                                widget.onUpdate();
-                              },
-                            )
-                          ],
-                        ),
-                      );
-                    },
-                  ),
-          ),
-        ],
-      ),
-    );
-  }
-}
+                            AppColors.lime
