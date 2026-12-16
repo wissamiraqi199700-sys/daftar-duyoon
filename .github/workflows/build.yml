@@ -1,20 +1,25 @@
-name: daftar_duyoon
-description: تطبيق إدارة ديون العملاء أوفلاين
-publish_to: 'none'
-version: 1.0.0+1
-
-environment:
-  sdk: '>=3.0.0 <4.0.0'
-
-dependencies:
-  flutter:
-    sdk: flutter
-  flutter_localizations:
-    sdk: flutter
-  shared_preferences: any
-  intl: any
-  google_fonts: any
-  url_launcher: any
-
-flutter:
-  uses-material-design: true
+name: Build Android APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+      - name: Setup clean Flutter project and build APK
+        run: |
+          mkdir temp_app
+          cd temp_app
+          flutter create --platforms=android daftar_duyoon
+          cp ../pubspec.yaml daftar_duyoon/pubspec.yaml
+          cp ../lib/main.dart daftar_duyoon/lib/main.dart
+          cd daftar_duyoon
+          flutter pub get
+          flutter build apk --release
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: daftar-duyoon-apk
+          path: temp_app/daftar_duyoon/build/app/outputs/flutter-apk/app-release.apk
