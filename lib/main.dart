@@ -11,7 +11,6 @@ void main() {
   runApp(const DebtTrackerApp());
 }
 
-// لوحة الألوان المعتمدة
 class AppColors {
   static const Color primaryBlue = Color(0xFF136CFC);
   static const Color darkBlue = Color(0xFF152641);
@@ -22,12 +21,11 @@ class AppColors {
   static const Color textMuted = Color(0xFF64748B);
 }
 
-// نموذج المعاملة المالية
 class TransactionItem {
   final String id;
-  final String type; // 'debt' أو 'payment'
+  final String type;
   final double amount;
-  final String currency; // 'IQD' أو 'USD'
+  final String currency;
   final String note;
   final DateTime date;
 
@@ -59,7 +57,6 @@ class TransactionItem {
       );
 }
 
-// نموذج العميل
 class Customer {
   final String id;
   String name;
@@ -93,7 +90,6 @@ class Customer {
     double totalDebt = 0;
     double totalPaid = 0;
     for (var t in transactions) {
-      // توحيد تقريبي للنسبة البصرية فقط
       double val = t.currency == 'USD' ? t.amount * 1500 : t.amount;
       if (t.type == 'debt') totalDebt += val;
       if (t.type == 'payment') totalPaid += val;
@@ -163,7 +159,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   int _selectedIndex = 0;
   List<Customer> _customers = [];
   String _searchQuery = '';
-  String _filterType = 'all'; // 'all', 'indebted', 'settled'
+  String _filterType = 'all';
 
   @override
   void initState() {
@@ -303,7 +299,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                 TextField(
                   controller: noteCtrl,
                   decoration: InputDecoration(
-                    hintText: 'ملاحظة أو تفاصيل (مثلاً: بضاعة، وصل رقم...)',
+                    hintText: 'ملاحظة أو تفاصيل',
                     filled: true,
                     fillColor: AppColors.lightBlueBg,
                     border: OutlineInputBorder(
@@ -381,11 +377,11 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         decoration: BoxDecoration(
           color: AppColors.white,
           borderRadius: BorderRadius.circular(24),
-          boxShadow: [
+          boxShadow: const [
             BoxShadow(
-              color: AppColors.darkBlue.withOpacity(0.08),
+              color: Color(0x14152641),
               blurRadius: 20,
-              offset: const Offset(0, 8),
+              offset: Offset(0, 8),
             )
           ],
         ),
@@ -413,11 +409,10 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     );
   }
 
-  // 1. الشاشة الرئيسية (مطابقة لأسلوب المرجع البصري)
   Widget _buildHomeScreen() {
     List<Customer> filtered = _customers.where((c) {
-      bool matchesSearch = c.name.contains(_searchQuery) ||
-          c.phone.contains(_searchQuery);
+      bool matchesSearch =
+          c.name.contains(_searchQuery) || c.phone.contains(_searchQuery);
       if (_filterType == 'indebted') {
         return matchesSearch && (c.netIqd > 0 || c.netUsd > 0);
       } else if (_filterType == 'settled') {
@@ -432,7 +427,6 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           child: Stack(
             clipBehavior: Clip.none,
             children: [
-              // الخلفية الزرقاء المتدرجة العلوية
               Container(
                 height: 210,
                 padding: const EdgeInsets.fromLTRB(20, 50, 20, 20),
@@ -449,14 +443,14 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Column(
+                    const Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('أهلاً بك، ويام 👋',
+                        Text('أهلاً بك، ويام 👋',
                             style:
                                 TextStyle(color: Colors.white70, fontSize: 14)),
-                        const SizedBox(height: 4),
-                        const Text('دفتر ديون العملاء',
+                        SizedBox(height: 4),
+                        Text('دفتر ديون العملاء',
                             style: TextStyle(
                                 color: Colors.white,
                                 fontSize: 22,
@@ -467,7 +461,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 12, vertical: 6),
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.15),
+                        color: const Color(0x26FFFFFF),
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
@@ -480,64 +474,59 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                   ],
                 ),
               ),
-              // بطاقة الرصيد العائمة (Floating Balance Card)
               Container(
                 margin: const EdgeInsets.fromLTRB(20, 130, 20, 0),
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
                   color: AppColors.white,
                   borderRadius: BorderRadius.circular(24),
-                  boxShadow: [
+                  boxShadow: const [
                     BoxShadow(
-                      color: AppColors.darkBlue.withOpacity(0.08),
+                      color: Color(0x14152641),
                       blurRadius: 20,
-                      offset: const Offset(0, 10),
+                      offset: Offset(0, 10),
                     ),
                   ],
                 ),
-                child: Column(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text('إجمالي الديون المطلوبة',
-                                style: TextStyle(
-                                    color: AppColors.textMuted, fontSize: 13)),
-                            const SizedBox(height: 6),
-                            Text(
-                              formatMoney(totalAllIqd, 'IQD'),
-                              style: const TextStyle(
-                                  color: AppColors.darkBlue,
-                                  fontSize: 22,
-                                  fontWeight: FontWeight.bold),
-                            ),
-                            Text(
-                              formatMoney(totalAllUsd, 'USD'),
-                              style: const TextStyle(
-                                  color: AppColors.primaryBlue,
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold),
-                            ),
-                          ],
+                        const Text('إجمالي الديون المطلوبة',
+                            style: TextStyle(
+                                color: AppColors.textMuted, fontSize: 13)),
+                        const SizedBox(height: 6),
+                        Text(
+                          formatMoney(totalAllIqd, 'IQD'),
+                          style: const TextStyle(
+                              color: AppColors.darkBlue,
+                              fontSize: 22,
+                              fontWeight: FontWeight.bold),
                         ),
-                        ElevatedButton.icon(
-                          onPressed: _addCustomerDialog,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.primaryBlue,
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 16, vertical: 12),
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(16)),
-                          ),
-                          icon: const Icon(Icons.add_rounded, size: 20),
-                          label: const Text('عميل جديد',
-                              style: TextStyle(fontWeight: FontWeight.bold)),
+                        Text(
+                          formatMoney(totalAllUsd, 'USD'),
+                          style: const TextStyle(
+                              color: AppColors.primaryBlue,
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold),
                         ),
                       ],
+                    ),
+                    ElevatedButton.icon(
+                      onPressed: _addCustomerDialog,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primaryBlue,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 12),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16)),
+                      ),
+                      icon: const Icon(Icons.add_rounded, size: 20),
+                      label: const Text('عميل جديد',
+                          style: TextStyle(fontWeight: FontWeight.bold)),
                     ),
                   ],
                 ),
@@ -545,7 +534,6 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             ],
           ),
         ),
-        // شريط البحث والفلترة
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 10),
@@ -578,18 +566,16 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             ),
           ),
         ),
-        // قائمة العملاء
         filtered.isEmpty
-            ? SliverToBoxAdapter(
+            ? const SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.all(40),
+                  padding: EdgeInsets.all(40),
                   child: Column(
                     children: [
                       Icon(Icons.people_outline_rounded,
-                          size: 64,
-                          color: AppColors.primaryBlue.withOpacity(0.4)),
-                      const SizedBox(height: 12),
-                      const Text('لا يوجد عملاء لعرضهم حالياً',
+                          size: 64, color: Color(0x66136CFC)),
+                      SizedBox(height: 12),
+                      Text('لا يوجد عملاء لعرضهم حالياً',
                           style: TextStyle(
                               color: AppColors.textMuted, fontSize: 16)),
                     ],
@@ -598,10 +584,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
               )
             : SliverList(
                 delegate: SliverChildBuilderDelegate(
-                  (context, index) {
-                    final customer = filtered[index];
-                    return _buildCustomerCard(customer);
-                  },
+                  (context, index) => _buildCustomerCard(filtered[index]),
                   childCount: filtered.length,
                 ),
               ),
@@ -659,11 +642,11 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         decoration: BoxDecoration(
           color: AppColors.white,
           borderRadius: BorderRadius.circular(20),
-          boxShadow: [
+          boxShadow: const [
             BoxShadow(
-              color: AppColors.darkBlue.withOpacity(0.03),
+              color: Color(0x08152641),
               blurRadius: 10,
-              offset: const Offset(0, 4),
+              offset: Offset(0, 4),
             ),
           ],
         ),
@@ -674,8 +657,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
               height: 48,
               decoration: BoxDecoration(
                 color: hasDebt
-                    ? AppColors.primaryBlue.withOpacity(0.1)
-                    : AppColors.limeGreen.withOpacity(0.4),
+                    ? const Color(0x1A136CFC)
+                    : const Color(0x66C3F84A),
                 borderRadius: BorderRadius.circular(14),
               ),
               alignment: Alignment.center,
@@ -755,7 +738,6 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     );
   }
 
-  // 2. شاشة السجل العام (Recent Activity)
   Widget _buildHistoryScreen() {
     List> allTx = [];
     for (var c in _customers) {
@@ -763,8 +745,9 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         allTx.add({'customer': c.name, 'tx': t});
       }
     }
-    allTx.sort((a, b) =>
-        (b['tx'] as TransactionItem).date.compareTo((a['tx'] as TransactionItem).date));
+    allTx.sort((a, b) => (b['tx'] as TransactionItem)
+        .date
+        .compareTo((a['tx'] as TransactionItem).date));
 
     return SafeArea(
       child: Padding(
@@ -802,8 +785,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                                 padding: const EdgeInsets.all(10),
                                 decoration: BoxDecoration(
                                   color: isDebt
-                                      ? AppColors.debtRed.withOpacity(0.1)
-                                      : AppColors.limeGreen.withOpacity(0.5),
+                                      ? const Color(0x1AEF4444)
+                                      : const Color(0x80C3F84A),
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: Icon(
@@ -825,7 +808,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                                             fontWeight: FontWeight.bold,
                                             color: AppColors.darkBlue)),
                                     Text(
-                                      '${tx.note} • ${intl.DateFormat('yyyy/MM/dd - hh:mm a').format(tx.date)}',
+                                      '${tx.note} • ${intl.DateFormat('yyyy/MM/dd').format(tx.date)}',
                                       style: const TextStyle(
                                           fontSize: 12,
                                           color: AppColors.textMuted),
@@ -838,7 +821,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                                     horizontal: 10, vertical: 6),
                                 decoration: BoxDecoration(
                                   color: isDebt
-                                      ? AppColors.debtRed.withOpacity(0.1)
+                                      ? const Color(0x1AEF4444)
                                       : AppColors.limeGreen,
                                   borderRadius: BorderRadius.circular(10),
                                 ),
@@ -865,7 +848,6 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     );
   }
 
-  // 3. شاشة النسخ الاحتياطي
   Widget _buildBackupScreen() {
     return SafeArea(
       child: Padding(
@@ -975,7 +957,6 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   }
 }
 
-// شاشة تفاصيل العميل (مطابقة للشاشة الوسطى في التصميم المرجعي)
 class CustomerDetailScreen extends StatefulWidget {
   final Customer customer;
   final VoidCallback onUpdate;
@@ -1166,7 +1147,6 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
     return Scaffold(
       body: Column(
         children: [
-          // القسم العلوي الأزرق المتدرج مع المؤشر الدائري
           Container(
             padding: const EdgeInsets.fromLTRB(20, 48, 20, 24),
             decoration: const BoxDecoration(
@@ -1212,7 +1192,6 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
                   ],
                 ),
                 const SizedBox(height: 16),
-                // المؤشر الدائري لنسبة التسديد
                 Stack(
                   alignment: Alignment.center,
                   children: [
@@ -1222,7 +1201,7 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
                       child: CircularProgressIndicator(
                         value: widget.customer.paymentRatio,
                         strokeWidth: 10,
-                        backgroundColor: Colors.white.withOpacity(0.15),
+                        backgroundColor: const Color(0x26FFFFFF),
                         valueColor: const AlwaysStoppedAnimation<Color>(
                             AppColors.limeGreen),
                       ),
@@ -1244,14 +1223,13 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
                   ],
                 ),
                 const SizedBox(height: 20),
-                // بطاقتا العملتين المتجاورتان
                 Row(
                   children: [
                     Expanded(
                       child: Container(
                         padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.12),
+                          color: const Color(0x1FFFFFFF),
                           borderRadius: BorderRadius.circular(18),
                         ),
                         child: Column(
@@ -1276,7 +1254,7 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
                       child: Container(
                         padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.12),
+                          color: const Color(0x1FFFFFFF),
                           borderRadius: BorderRadius.circular(18),
                         ),
                         child: Column(
@@ -1301,7 +1279,6 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
               ],
             ),
           ),
-          // أزرار إضافة دين وتسديد
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
             child: Row(
@@ -1340,7 +1317,6 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
               ],
             ),
           ),
-          // سجل حركات العميل
           Expanded(
             child: widget.customer.transactions.isEmpty
                 ? const Center(
@@ -1365,8 +1341,8 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
                               padding: const EdgeInsets.all(10),
                               decoration: BoxDecoration(
                                 color: isDebt
-                                    ? AppColors.debtRed.withOpacity(0.1)
-                                    : AppColors.limeGreen.withOpacity(0.5),
+                                    ? const Color(0x1AEF4444)
+                                    : const Color(0x80C3F84A),
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: Icon(
